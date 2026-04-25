@@ -19,6 +19,15 @@ class MiniChartWidget(QWidget):
         self._ma20 = []
         self._init_ui()
 
+    def get_current_code(self):
+        return self._code
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key_Escape:
+            self.closed.emit()
+        else:
+            super().keyPressEvent(event)
+
     def _init_ui(self):
         self.setMinimumHeight(300)
         self.setMaximumHeight(350)
@@ -51,7 +60,7 @@ class MiniChartWidget(QWidget):
                 border-radius: 4px;
             }
             QPushButton:hover {
-                background-color: rgba(255, 80, 80, 200);
+                background-color: rgba(192, 57, 43, 200);
             }
         """)
         close_btn.clicked.connect(self.closed.emit)
@@ -236,10 +245,10 @@ class ChartArea(QWidget):
             
             if is_red:
                 painter.fillRect(int(vol_x), int(vol_rect_top + vol_height - vol_h), 
-                                 int(vol_w), int(vol_h), QColor(255, 80, 80, 180))
+                                 int(vol_w), int(vol_h), QColor(192, 57, 43, 180))
             else:
                 painter.fillRect(int(vol_x), int(vol_rect_top + vol_height - vol_h),
-                                 int(vol_w), int(vol_h), QColor(80, 255, 80, 180))
+                                 int(vol_w), int(vol_h), QColor(39, 174, 96, 180))
         
         painter.drawLine(margin_left, vol_rect_top, rect.width() - margin_right, vol_rect_top)
         
@@ -259,11 +268,11 @@ class ChartArea(QWidget):
             is_red = close_p >= open_p
             
             if is_red:
-                body_color = QColor(255, 80, 80)
-                line_color = QColor(255, 80, 80)
+                body_color = QColor(192, 57, 43)
+                line_color = QColor(192, 57, 43)
             else:
-                body_color = QColor(80, 255, 80)
-                line_color = QColor(80, 255, 80)
+                body_color = QColor(39, 174, 96)
+                line_color = QColor(39, 174, 96)
             
             painter.setPen(QPen(line_color, 1))
             painter.drawLine(int(x + candle_width / 2), int(y_high),

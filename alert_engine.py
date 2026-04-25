@@ -112,9 +112,9 @@ class AlertPopup(QObject):
         popup.setAttribute(Qt.WA_DeleteOnClose, True)
         
         if change_pct > 0:
-            bg_color = QColor(255, 80, 80, 230)
+            bg_color = QColor(192, 57, 43, 230)
         else:
-            bg_color = QColor(80, 255, 80, 230)
+            bg_color = QColor(39, 174, 96, 230)
         
         layout = QVBoxLayout(popup)
         layout.setContentsMargins(15, 10, 15, 10)
@@ -204,16 +204,15 @@ class SoundPlayer:
         self._init_sound()
 
     def _init_sound(self):
-        try:
-            from PyQt5.QtMultimedia import QSound
-            self._sound = QSound("")
-        except:
-            pass
+        pass
 
     def play_alert(self):
         try:
             import winsound
-            winsound.Beep(1000, 200)
-            winsound.Beep(1500, 300)
+            winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
         except:
-            pass
+            try:
+                import winsound
+                winsound.Beep(1000, 200)
+            except:
+                pass

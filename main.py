@@ -41,6 +41,7 @@ class StockMonitorApp:
     def _connect_signals(self):
         self.tray_icon.show_window.connect(self._on_show_window)
         self.tray_icon.pause_fetching.connect(self._on_pause_toggle)
+        self.tray_icon.pause_alert.connect(self._on_pause_alert_toggle)
         self.tray_icon.quit_app.connect(self._on_quit)
         
         self.stock_list.stock_double_clicked.connect(self._on_stock_double_clicked)
@@ -71,6 +72,8 @@ class StockMonitorApp:
 
     def _on_pause_toggle(self, paused):
         self.data_fetcher.pause(paused)
+
+    def _on_pause_alert_toggle(self, paused):
         self.alert_engine.enable(not paused)
 
     def _on_quit(self):
@@ -83,6 +86,9 @@ class StockMonitorApp:
             QApplication.quit()
 
     def _on_stock_double_clicked(self, code):
+        if self.chart_widget and self.chart_widget.get_current_code() == code:
+            return
+        
         stock_info = self.stock_list.get_stock_info(code)
         name = stock_info.get("name", code)
         

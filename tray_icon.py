@@ -10,12 +10,14 @@ from PyQt5.QtGui import QIcon
 class TrayIcon(QSystemTrayIcon):
     show_window = pyqtSignal()
     pause_fetching = pyqtSignal(bool)
+    pause_alert = pyqtSignal(bool)
     quit_app = pyqtSignal()
 
     def __init__(self, settings, parent=None):
         super().__init__(parent)
         self.settings = settings
         self._is_paused = False
+        self._is_alert_paused = False
         self._init_icon()
         self._init_menu()
         self._setup_click_handlers()
@@ -29,7 +31,7 @@ class TrayIcon(QSystemTrayIcon):
         from PyQt5.QtCore import Qt, QSize
         
         size = 64
-        pixmap = self._create_colored_icon(QColor(255, 80, 80), "股")
+        pixmap = self._create_colored_icon(QColor(192, 57, 43), "股")
         self._default_icon = QIcon(pixmap)
         
         pixmap_paused = self._create_colored_icon(QColor(150, 150, 150), "股")
@@ -98,6 +100,11 @@ class TrayIcon(QSystemTrayIcon):
         self._pause_action.triggered.connect(self._on_pause_toggle)
         self._menu.addAction(self._pause_action)
         
+        self._pause_alert_action = QAction("暂停告警", self)
+        self._pause_alert_action.setCheckable(True)
+        self._pause_alert_action.triggered.connect(self._on_pause_alert_toggle)
+        self._menu.addAction(self._pause_alert_action)
+        
         self._menu.addSeparator()
         
         self._autostart_action = QAction("开机自启", self)
@@ -135,6 +142,14 @@ class TrayIcon(QSystemTrayIcon):
             self._pause_action.setText("暂停更新")
             self.setIcon(self._default_icon)
         self.pause_fetching.emit(checked)
+
+    def _on_pause_alert_toggle(self, checked):
+        self._is_alert_paused = checked
+        if checked:
+            self._pause_alert_action.setText("继续告警")
+        else:
+            self._pause_alert_action.setText("暂停告警")
+        self.pause_alert.emit(checked)
 
     def _on_quit(self):
         self.quit_app.emit()
